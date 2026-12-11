@@ -10,7 +10,7 @@
             "request": "launch",
             "module": "main",
             "cwd": "${workspaceFolder}",
-            "envFile": "${workspaceFolder}/.env/dev.env",
+            // "envFile": "${workspaceFolder}/.env/dev.env",
             "console": "internalConsole",
             "args": []
         },

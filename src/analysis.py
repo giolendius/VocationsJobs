@@ -1,17 +1,21 @@
 from pathlib import Path
 
 import pandas as pd
-from pandera.typing import DataFrame
 
-from .types import JobSchema
+from .logging import setup_logger
 
-JSON_PATH = Path.cwd() / 'data' / 'jobs.jsonl'
+WORK_DIR = Path.cwd() 
+JSON_PATH = WORK_DIR / 'data' / 'jobs.jsonl'
 
 
-def load_jsonl(path: Path) -> DataFrame[JobSchema]:
+def load_jsonl(path: Path) -> pd.DataFrame:
     """Read a JSON Lines file into a DataFrame validated against `JobSchema`."""
-    return JobSchema.validate(pd.read_json(path, lines=True))
+    return pd.read_json(path, lines=True)
 
 
-def execute_analysis():
+
+def execute_analysis() -> None:
+    logger = setup_logger(__name__)
+    logger.info('Done')
     df = load_jsonl(JSON_PATH)
+    

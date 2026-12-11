@@ -23,7 +23,7 @@ class JobSchema(pa.DataFrameModel):
     languages: Series[list[str]]
     targets: Series[list[str]]
     smart_working: Series[str]
-    collar: Series[str]
+    collar: Series[str | None]
     hours: Series[str]
     contract: Series[str]
     experience: Series[str]

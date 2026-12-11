@@ -1,0 +1,11 @@
+﻿column,distinct_values,top,min_length,max_length,median_length
+cities,5288,Madrid,0,30,1.0
+provinces,293,Madrid,0,30,1.0
+regions,154,Lombardia,0,19,1.0
+nations,129,España,0,15,1.0
+languages,255,Inglese,0,17,0.0
+targets,32852,Magazziniere,0,30,1.0
+skills,211362,Lavoro di squadra,0,30,8.0
+business_units,37,Produzione/Operations,0,13,1.0
+courses,136,L-18,0,13,0.0
+company_sectors,59,humanResources,0,30,1.0
