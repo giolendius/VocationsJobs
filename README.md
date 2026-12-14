@@ -1,8 +1,21 @@
 # Assessment
 
-This file contains the outline of the project and summarizes the results obtained
+This project contains the analysis of the job aseessment as described [here](./README.en.md).
+It contains a notebook where we performed the first analysis, and a [main](main.py) python file for the cleaning and transformation procedure.
+
+## Set up
+
+To run the code, insert the `jobs.jsonl` in the `data` folder. Create a python virtual environment by, after installing uv, running in a terminal in the workspace folder
+```bash
+uv sync
+```
+which will create a .venv and install the dependencies according to the `pyproject.toml`
 
 ## Initial Analysis
-I performed an initial analysis of the dataframe through the notebook analysis.ipynb. We refer to the notebook for more precise observations.
+We performed an initial analysis of the dataframe in [this notebook](analysis.ipynb).
+We refer to the first markdown cell for an overview of the analysis, more precise observations and its results.
 
-It was immediately clear that strings and string arrays in the dataframe contained repetition of the same items, distinct only due to misspells or translation problems
+As said in such notebook, we want to address the problem of `de-facto duplicates`: items which have the same meaning but are different due to misspells, language or semantic: a classic NLP problem.
+
+## Algorithmic cleaning
+
