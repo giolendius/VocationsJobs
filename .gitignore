@@ -222,5 +222,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-data/*
-!data/golden_nations.jsonl
+
+
+data/input/*
+data/output/*
+!data/input/golden_nations.jsonl

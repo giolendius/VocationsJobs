@@ -1,4 +1,5 @@
 ﻿embedding_model,embedding_threshold,llm_model_1,llm_model_2,total_items,sure,unsure,sure_pct,unsure_pct,correct,incorrect,correct_pct,incorrect_pct,sure_correct,sure_incorrect,sure_correct_pct,sure_incorrect_pct
 sentence-transformers/LaBSE,0.8,None,None,1257,1238,19,98.5,1.5,1236,21,98.3,1.7,1226,12,99.0,1.0
-sentence-transformers/LaBSE,0.9,None,None,1257,1200,57,95.5,4.5,1236,21,98.3,1.7,1190,10,99.2,0.8
+sentence-transformers/LaBSE,0.95,llama-3.1-8b-instruct,None,1257,1255,2,99.8,0.2,1255,2,99.8,0.2,1254,1,99.9,0.1
 sentence-transformers/LaBSE,0.95,None,None,1257,607,650,48.3,51.7,1236,21,98.3,1.7,607,0,100.0,0.0
+sentence-transformers/LaBSE,0.9,None,None,1257,1200,57,95.5,4.5,1236,21,98.3,1.7,1190,10,99.2,0.8

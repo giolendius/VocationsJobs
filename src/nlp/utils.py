@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.path import GOLDEN_PATH, load_jsonl
+
 from .constants import Confidence, Stage
 
 RawValue = str
@@ -30,6 +32,53 @@ def normalise_value(value: str) -> str:
     value = unicodedata.normalize('NFKC', value)
     value = re.sub(r'\((?:[mfwdx]\s*/\s*)+[mfwdx]\)', ' ', value, flags=re.IGNORECASE)
     return ' '.join(value.split()).lower()
+
+
+def build_base_df(df: pd.DataFrame, column: str) -> pd.DataFrame:
+    """Return one row per golden item (job x value) with columns `job_id, value, correct`."""
+    golden = load_jsonl(GOLDEN_PATH)
+    return (
+        golden.merge(df[['id', column]], left_on='job_id', right_on='id')
+        .explode([column, 'correct_nation'])
+        .rename(columns={column: 'value', 'correct_nation': 'correct'})[['job_id', 'value', 'correct']]
+        .reset_index(drop=True)
+    )
+
+
+def update_df_with_assignments(df: pd.DataFrame, assignments: list[Assignment], stage: Stage) -> pd.DataFrame:
+    """Add the `<stage>_label` and `<stage>_confidence` columns of one stage.
+
+    Items whose value is not in `assignments` (not evaluated by this stage) get NaN in the two columns.
+    With no assignments (round skipped) the two columns are all empty.
+    """
+    label_column, confidence_column = f'{stage}_label', f'{stage}_confidence'
+    stage_table = pd.DataFrame(
+        [{'value': a.value, label_column: a.label, confidence_column: a.confidence} for a in assignments],
+        columns=['value', label_column, confidence_column],
+    )
+    return df.merge(stage_table, on='value', how='left')
+
+
+def current_results(df: pd.DataFrame) -> pd.DataFrame:
+    """Return the `label` and `confidence` of each row, taken from the last stage that evaluated it.
+
+    Computed on the fly from the stage columns, so the df keeps no column for it.
+    """
+    label = pd.Series(pd.NA, index=df.index, dtype='object')
+    confidence = label.copy()
+    for stage in Stage:
+        if f'{stage}_confidence' not in df:
+            continue
+        evaluated = df[f'{stage}_confidence'].notna()
+        label = df[f'{stage}_label'].where(evaluated, label)
+        confidence = df[f'{stage}_confidence'].where(evaluated, confidence)
+    return pd.DataFrame({'label': label, 'confidence': confidence})
+
+
+def unsure_values(df: pd.DataFrame) -> list[RawValue]:
+    """Return the distinct values still `unsure` after the last stage: the ones to send to the next round."""
+    unsure = current_results(df)['confidence'] == Confidence.UNSURE
+    return df.loc[unsure, 'value'].drop_duplicates().tolist()
 
 
 def apply_mapping(df: pd.DataFrame, column: str, assignments: list[Assignment]) -> pd.DataFrame:

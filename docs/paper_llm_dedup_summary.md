@@ -11,7 +11,7 @@ The paper detects duplicate job postings scraped from Greek job portals. It uses
 
 1. **Preprocessing**: translate Greek to English with Phi-4, then strip HTML, fix encoding to UTF-8, remove URLs and special characters, lowercase.
 2. **Blocking**: compare only postings at most 14 days apart.
-3. **Candidates**: WordLlama embeddings (16 MB, 256-d, runs on CPU), cosine similarity per field, each field with its own threshold: company 0.9, location 0.9, title 0.8, description 0.7. The thresholds come from a sweep from 0.60 to 0.95 in steps of 0.05, scored by precision/recall on an expert-labelled set.
+3. **Embeddings**: WordLlama embeddings (16 MB, 256-d, runs on CPU). Each field (company, location, title, description) is embedded **separately**. For every pair of postings, the cosine similarity is computed field by field between the two elements of the pair. There is no label list: postings are compared with each other. Each field has its own threshold: company 0.9, location 0.9, title 0.8, description 0.7. The thresholds come from a sweep from 0.60 to 0.95 in steps of 0.05, scored by precision/recall on an expert-labelled set.
 4. **Diff**: word-level diff (`difflib.SequenceMatcher`), with the differences highlighted in HTML, so the LLM looks only at what differs.
 5. **LLM judge**: Mistral-7B-instruct, Llama-3.1-8B-instruct and GPT-4 (the figure says gpt-4o). Temperature 0.2, structured output via Pydantic + Instructor (`isDuplicate: bool` plus one diff note per field). Prompt rule: focus on meaning, not wording, but **any difference in role or location means distinct**.
 

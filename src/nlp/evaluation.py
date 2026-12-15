@@ -1,11 +1,10 @@
 from dataclasses import asdict, dataclass
+from pathlib import Path
 
 import pandas as pd
 
-from src.path import GOLDEN_PATH, load_jsonl
-
 from .constants import Confidence
-from .utils import Assignment
+from .utils import current_results
 
 
 @dataclass(frozen=True)
@@ -67,36 +66,23 @@ class EvaluationReport:
         return {key: row[key] for key in [*list(row)[:5], *ordered]}
 
 
-
-def build_comparison(
-    df: pd.DataFrame, column: str, assignments: list[Assignment]) -> pd.DataFrame:
-    """Return one row per golden item (job x value) with columns
-    `job_id, value, correct, predicted, confidence, stage`.
-
-    `predicted` is the label proposed even when the item is `unsure`.
-    """
-    golden = load_jsonl(GOLDEN_PATH)
-    items = (
-        golden.merge(df[['id', column]], left_on='job_id', right_on='id')
-        .explode([column, 'correct_nation'])
-        .rename(columns={column: 'value', 'correct_nation': 'correct'})
-    )
-    predictions = pd.DataFrame([asdict(assignment) for assignment in assignments]).rename(
-        columns={'label': 'predicted'}
-    )
-    return items.merge(predictions, on='value')[['job_id', 'value', 'correct', 'predicted', 'confidence', 'stage']]
-
-
 def summarise(
-    comparison: pd.DataFrame,
+    comparison: pd.DataFrame | Path,
     embedding_model: str,
     embedding_threshold: float,
     llm_model_1: str | None,
     llm_model_2: str | None,
 ) -> EvaluationReport:
-    """Count sure/unsure and correct/incorrect items, overall and among the `sure` ones."""
-    is_sure = comparison['confidence'] == Confidence.SURE
-    is_correct = comparison['predicted'] == comparison['correct']
+    """Count sure/unsure and correct/incorrect items, overall and among the `sure` ones.
+
+    `comparison` is the result df of the pipeline, or the path of a CSV saved from it. The final label
+    and confidence of each item are those of the last stage that evaluated it.
+    """
+    if isinstance(comparison, Path):
+        comparison = pd.read_csv(comparison, encoding='utf-8-sig')
+    results = current_results(comparison)
+    is_sure = results['confidence'] == Confidence.SURE
+    is_correct = results['label'] == comparison['correct']
     return EvaluationReport(
         embedding_model=embedding_model,
         embedding_threshold=embedding_threshold,

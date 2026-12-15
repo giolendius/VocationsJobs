@@ -5,7 +5,7 @@ It contains a notebook where we performed the first analysis, and a [main](main.
 
 ## Set up
 
-To run the code, insert the `jobs.jsonl` in the `data` folder. Create a python virtual environment by, after installing uv, running in a terminal in the workspace folder
+To run the code, insert the `jobs.jsonl` in the `data/input` folder. Create a python virtual environment by, after installing uv, running in a terminal in the workspace folder
 ```bash
 uv sync
 ```
@@ -17,5 +17,6 @@ We refer to the first markdown cell for an overview of the analysis, more precis
 
 As said in such notebook, we want to address the problem of `de-facto duplicates`: items which have the same meaning but are different due to misspells, language or semantic: a classic NLP problem.
 
-## Algorithmic cleaning
+## Algorithmic NLP cleaning
 
+We discuss procedure and results [here](./results/result_overview.md)
