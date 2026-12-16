@@ -28,4 +28,4 @@ As said in such notebook, we want to address the problem of `de-facto duplicates
 
 ## Algorithmic NLP cleaning
 
-We discuss procedure and results [in this .md file](./results/cleaning_nations_overview.md).
+We discuss procedure and results [in this .md file](./results/result_overview.md).

@@ -2,7 +2,7 @@
 
 Many columns in the data contain the same thing written in different languages. The goal is to reduce this high variety to a single label from a list we define, in English. For example, `Germania`, `Deutschland` and `Germany` all become `Germany`. We started with the `nations` column, then we will extend the method to the other columns.
 
-# Cleaning the `nations` column
+# The `nations` column
 
 We found and read [this paper](https://www.preprints.org/manuscript/202506.1143) (Thivaios et al., 2025) which we [summarised here](../docs/paper_llm_dedup_summary.md). This, together with our previous experience in text deduplication, led us to:
 
