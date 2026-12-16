@@ -47,11 +47,25 @@ def clean_nation_pipeline(
 
 
 def run_nation_experiments() -> None:
-    """Run `clean_nation_pipeline` once per configuration and save each result df in the output folder."""
+    """Run `clean_nation_pipeline` once per configuration and save each result df in the output folder.
+
+    Without Cloudflare credentials the configurations that need the LLM are skipped with a warning,
+    the embedding-only ones still run.
+    """
+    logger = setup_logger('nations')
     df = load_jsonl(JOBS_JSON_PATH)
-    llama = CloudflareLlmClient('@cf/meta/llama-3.1-8b-instruct')
+    
+    
+    try:
+        llama = CloudflareLlmClient('@cf/meta/llama-3.1-8b-instruct')
+    except RuntimeError as error:
+        llama = 'unset'
+        logger.warning(f'No access to Cloudflare ({error}): LLM configurations are skipped, only the embedding runs')
 
     for threshold, llm_client_1 in ((0.80, None), (0.90, None), (0.95, None), (0.95, llama)):
+        if llm_client_1 == 'unset':
+            logger.warning(f'Skipping the configuration with threshold {threshold} and LLM: no Cloudflare access')
+            continue
         result_df = clean_nation_pipeline(df, threshold, EMBEDDING_MODEL, llm_client_1=llm_client_1)
         llm_name = llm_client_1.model.split('/')[-1] if llm_client_1 else None
         result_df.to_csv(nations_result_path(threshold, llm_name), index=False, encoding='utf-8-sig')

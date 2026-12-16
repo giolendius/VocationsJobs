@@ -225,5 +225,4 @@ __marimo__/
 
 
 data/input/*
-data/output/*
 !data/input/golden_nations.jsonl
